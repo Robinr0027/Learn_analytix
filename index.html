@@ -691,6 +691,23 @@ main>section:not(.hero){position:relative;z-index:2;background:var(--paper)}
   .menu .m-acts svg{width:18px;height:18px}
 }
 
+/* ===== desktop: founders swap follows the scroll (no jumps) ===== */
+@media (min-width:861px){
+  #founders-scene{height:170vh}
+  .ov #founders-scene{height:235vh;margin-top:-100vh;background:transparent;pointer-events:none}
+  .ov #founders-scene .f-sticky{background:transparent}
+  .ov #founders-scene.shown{pointer-events:auto}
+  .ov #founders-scene .anchor{top:60vh}
+  .scrub .f-hero img,.scrub .f-slide{transition:none!important;animation:none!important;clip-path:none!important;will-change:opacity,transform}
+  .scrub .f-sweep{display:none}
+}
+
+/* ===== desktop: quicker, earlier reveals (no blank gaps) ===== */
+@media (min-width:861px){
+  .js .rv{transform:translateY(14px);transition:opacity .55s ease-out,transform .55s var(--ease)}
+  .fab{bottom:64px}
+}
+
 /* ===== phone: WhatsApp button clear of corner badges ===== */
 @media (max-width:860px){
   .fab{right:auto;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));padding:.8rem 1rem .8rem .85rem;font-size:.9rem}
@@ -1202,8 +1219,9 @@ main>section:not(.hero){position:relative;z-index:2;background:var(--paper)}
   show(0);
 
   // gentle reveal as sections come into view
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-  $$('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+  const revWide = matchMedia('(min-width:861px)').matches;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), revWide ? { threshold: 0, rootMargin: '0px 0px 20% 0px' } : { threshold: .12 });
+  $$('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * (revWide ? 40 : 70) + 'ms'; io.observe(el); });
   $$('.from-l, .from-r').forEach(el => io.observe(el));
   // safety: never leave text hidden
   setTimeout(() => $$('.hero .rv').forEach(el => el.classList.add('in')), 2600);
@@ -1264,9 +1282,34 @@ main>section:not(.hero){position:relative;z-index:2;background:var(--paper)}
   };
   setActive(0);
   thumbs.forEach(t => t.addEventListener('click', () => {
-    const len = scene.offsetHeight - innerHeight;
-    scrollTo({ top: scene.offsetTop + len * (+t.dataset.i ? .7 : .05), behavior: 'smooth' });
+    const len = scene.offsetHeight - innerHeight, f = +t.dataset.i ? .7 : .05;
+    const fl = body.classList.contains('ov') ? innerHeight * .6 : 0;
+    scrollTo({ top: scene.offsetTop + fl + (len - fl) * f, behavior: 'smooth' });
   }));
+
+  // ---- desktop mouse: smooth, gliding scroll ----
+  if (!reduce && matchMedia('(min-width:861px) and (pointer:fine)').matches) {
+    let tgt = scrollY, pos = scrollY, run = false;
+    const maxY = () => document.documentElement.scrollHeight - innerHeight;
+    const glide = () => {
+      if (!run) return;
+      pos += (tgt - pos) * .16;
+      if (Math.abs(tgt - pos) < .4) { pos = tgt; run = false; }
+      scrollTo({ top: pos, behavior: 'instant' });
+      if (run) requestAnimationFrame(glide);
+    };
+    addEventListener('wheel', ev => {
+      if (ev.ctrlKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY) || body.classList.contains('menu-open')) return;
+      ev.preventDefault();
+      if (!run) tgt = pos = scrollY;
+      const d = ev.deltaMode === 1 ? ev.deltaY * 40 : ev.deltaMode === 2 ? ev.deltaY * innerHeight : ev.deltaY;
+      tgt = clamp(tgt + d, 0, maxY());
+      if (!run) { run = true; requestAnimationFrame(glide); }
+    }, { passive: false });
+    addEventListener('scroll', () => { if (!run) tgt = pos = scrollY; }, { passive: true });
+    addEventListener('click', ev => { if (ev.target.closest('a[href^="#"], .f-thumb')) run = false; }, true);
+    addEventListener('keydown', () => { run = false; });
+  }
 
   // floating free-demo button appears after the opening screen
   const fab = $('#fab'), contactSec = $('#contact');
@@ -1284,14 +1327,37 @@ main>section:not(.hero){position:relative;z-index:2;background:var(--paper)}
     }
     lastY = y;
     // founders frame (desktop and phone)
-    const r = scene.getBoundingClientRect(), len = scene.offsetHeight - vh;
-    const e = clamp((vh - r.top) / vh);   // 0 -> 1 while the frame slides up over the opening screen
-    const p = clamp(-r.top / len);         // progress while pinned
+    const scrub = wide.matches && !reduce;
+    scene.classList.toggle('scrub', scrub); body.classList.toggle('ov', scrub);
+    const r = scene.getBoundingClientRect(), len = scene.offsetHeight - vh, fadeLen = vh * .6;
+    // desktop: the founders frame dissolves in on top of the opening screen (no sliding edge)
+    const e = scrub ? clamp(-r.top / fadeLen) : clamp((vh - r.top) / vh);
+    const p = scrub ? clamp((-r.top - fadeLen) / (len - fadeLen)) : clamp(-r.top / len);
     fbg.style.opacity = e;
-    fframe.style.opacity = clamp(e * 1.4);
-    fframe.style.transform = reduce ? '' : `scale(${.9 + .1 * e})`;
-    scene.classList.toggle('live', r.top < vh * .35 && r.bottom > vh * .3);
-    setActive(p < .38 ? 0 : 1);
+    fframe.style.opacity = scrub ? clamp((e - .45) / .55) : clamp(e * 1.4);
+    if (scrub) panel.style.opacity = 1 - clamp(e / .5); else if (panel.style.opacity) panel.style.opacity = "";
+    fframe.style.transform = reduce ? '' : scrub ? `scale(${.94 + .06 * e})` : `scale(${.9 + .1 * e})`;
+    scene.classList.toggle('shown', e > .4);
+    scene.classList.toggle('live', (scrub ? e > .4 : r.top < vh * .35) && r.bottom > vh * .3);
+    if (scrub) {
+      // Robin -> Kethzial J crossfade that follows the scroll
+      const t = clamp((p - .28) / .34), k = t * t * (3 - 2 * t);
+      const ent = clamp((e - .5) / .5), ei = ent * ent * (3 - 2 * ent);
+      himgs.forEach(im => {
+        const a = +im.dataset.i ? clamp((k - .4) / .6) : clamp(1 - k / .6), dx = +im.dataset.i ? (1 - k) * 14 : -k * 14;
+        im.style.opacity = a * ei;
+        im.style.transform = `translate(${dx}%, ${(1 - ei) * 18}%) scale(${.96 + .04 * a})`;
+      });
+      fslides.forEach(s => {
+        const a = +s.dataset.i ? clamp((k - .5) / .5) : clamp(1 - k / .5), dx = +s.dataset.i ? (1 - k) * 40 : -k * 40;
+        s.style.opacity = a * ei;
+        s.style.transform = `translateX(${dx}px)`;
+        s.style.pointerEvents = a > .5 ? 'auto' : 'none';
+      });
+    } else if (himgs[0].style.opacity) {
+      [...himgs, ...fslides].forEach(el => el.style.opacity = el.style.transform = el.style.pointerEvents = '');
+    }
+    setActive(p < (scrub ? .45 : .38) ? 0 : 1);
     tlI.style.transform = `scaleX(${p})`; tlB.style.left = p * 100 + '%';
     hint.style.opacity = p > .9 ? 0 : 1;
     if (reduce || !wide.matches) return;
@@ -1309,7 +1375,7 @@ main>section:not(.hero){position:relative;z-index:2;background:var(--paper)}
       const top = 100 + (i + 1) * 16, d = next.getBoundingClientRect().top - top;
       const k = clamp(1 - d / (vh * .7));
       c.style.transform = k ? `scale(${1 - k * .05})` : '';
-      c.style.filter = k ? `brightness(${1 - k * .25})` : '';
+      c.style.filter = "";
     });
   };
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
