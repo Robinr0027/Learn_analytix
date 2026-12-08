@@ -616,6 +616,87 @@ main>section:not(.hero){position:relative;z-index:2;background:var(--paper)}
   .f-title{display:none}
 }
 
+/* ===== phone: compact opening screen ===== */
+@media (max-width:860px){
+  .hero{padding:80px 10px 0}
+  .hero-panel{padding:22px 16px 12px;gap:14px}
+  .h-eyebrow{font-size:.85rem;margin-bottom:.55rem}
+  .h-title{font-size:clamp(2.05rem,9.4vw,2.9rem)}
+  .h-sub{font-size:.98rem;line-height:1.5;margin-top:.75rem;padding-left:.8rem}
+  .stars{margin:.8rem 0 1rem;font-size:.92rem;gap:.6rem}
+  .h-ctas{flex-wrap:nowrap;gap:.5rem}
+  .h-ctas .btn{font-size:.95rem;white-space:nowrap}
+  .h-ctas .btn-d{padding:.35rem .35rem .35rem 1.1rem;gap:.6rem}
+  .h-ctas .btn-d .ar{width:38px;height:38px}
+  .h-ctas .btn-g{padding:.75rem 1.1rem}
+  .h-card{padding:.5rem;gap:.7rem;border-radius:18px}
+  .h-card{align-items:center}
+  .h-card .sq{flex:0 0 76px;height:76px;border-radius:13px}
+  .h-card .txt{align-self:stretch}
+  .h-card .slides{min-height:4.6em}
+  .h-card .slide{font-size:1rem}
+  .h-card .slide small{font-size:.8rem;margin-top:.2rem}
+  .tools b{font-size:.85rem}
+  .tools ul{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:.4rem;margin:.45rem -16px 0;padding:0 16px;font-size:.85rem}
+  .tools ul::-webkit-scrollbar{display:none}
+  .tools li{flex:none;padding:.3rem .75rem;border-radius:999px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85)}
+  .mono-wrap{width:min(190px,56%);height:190px;margin:0 auto}
+  .m-kpi{bottom:42%}.m-kpi small{font-size:.6rem}.m-kpi b{font-size:1.05rem}.m-kpi em{font-size:.7rem}
+  .wordmark{bottom:64px;font-size:26vw}
+  .h-bar{margin-top:-14px;padding:.4rem .4rem .4rem .9rem;font-size:.8rem;flex-wrap:nowrap}
+  .h-bar .sd{padding:.4rem .8rem;white-space:nowrap}
+}
+@media (max-width:480px){
+  .h-bar{justify-content:center;padding:.35rem}
+  .h-bar>span:first-child{display:none}
+  .h-bar .sd{flex:1;justify-content:center}
+  .wordmark{bottom:46px}
+}
+@media (max-width:380px){
+  .h-ctas .btn-g{display:none}
+}
+@media (max-width:560px){
+  .sec{padding:60px 0}
+  .h2{font-size:clamp(1.9rem,8.4vw,2.4rem)}
+  .sub{font-size:1.02rem}
+}
+
+/* ===== phone: dedicated menu ===== */
+body.menu-open{overflow:hidden}
+.menu .m-list,.menu .m-demo{display:none}
+@media (max-width:1100px){
+  .menu{padding:92px 14px calc(14px + env(safe-area-inset-bottom));gap:0;overflow-y:auto;overscroll-behavior:contain;
+    clip-path:inset(0 0 100% 0);transition:clip-path .55s var(--ease),visibility 0s .55s}
+  .menu-open .menu{clip-path:inset(0 0 0 0);transition:clip-path .55s var(--ease)}
+  .menu>a{display:none}
+  .menu .m-cap{font-size:.75rem;font-weight:700;letter-spacing:.14em;color:rgba(255,255,255,.5);padding:0 .4rem .5rem}
+  .menu .m-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .menu .m-list a{display:flex;flex-direction:column;justify-content:space-between;gap:.9rem;min-height:84px;padding:.8rem .9rem;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:1.02rem;font-weight:700;letter-spacing:-.01em;line-height:1.2;color:#fff;
+    opacity:0;transform:translateY(12px);transition:opacity .4s var(--ease),transform .4s var(--ease),background .2s}
+  .menu .m-list a:active{background:rgba(52,211,153,.18)}
+  .menu .m-list a.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start}
+  .menu .m-list svg{width:22px;height:22px;color:var(--em2)}
+  .menu .m-list small{display:block;font-size:.78rem;font-weight:500;color:rgba(255,255,255,.55);margin-top:.15rem}
+  .menu-open .menu .m-list a{opacity:1;transform:none}
+  .menu-open .menu .m-list a:nth-child(2){transition-delay:.04s}.menu-open .menu .m-list a:nth-child(3){transition-delay:.08s}
+  .menu-open .menu .m-list a:nth-child(4){transition-delay:.12s}.menu-open .menu .m-list a:nth-child(5){transition-delay:.16s}
+  .menu-open .menu .m-list a:nth-child(6){transition-delay:.2s}.menu-open .menu .m-list a:nth-child(7){transition-delay:.24s}
+  .menu-open .menu .m-list a:nth-child(8){transition-delay:.28s}
+  .menu .m-demo{display:block;margin-top:12px;padding:1rem;border-radius:20px;background:linear-gradient(135deg,#0D4A3F,#178A58)}
+  .menu .m-demo b{display:block;font-size:1.15rem;letter-spacing:-.01em}
+  .menu .m-demo p{font-size:.88rem;color:rgba(255,255,255,.8);margin:.15rem 0 .8rem;line-height:1.4}
+  .menu .m-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .menu .m-acts a{display:flex;align-items:center;justify-content:center;gap:.45rem;height:46px;border-radius:999px;font-weight:700;font-size:.95rem;background:#fff;color:var(--ink)}
+  .menu .m-acts a.wa{background:#1FAF5A;color:#fff}
+  .menu .m-acts svg{width:18px;height:18px}
+}
+
+/* ===== phone: WhatsApp button clear of corner badges ===== */
+@media (max-width:860px){
+  .fab{right:auto;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));padding:.8rem 1rem .8rem .85rem;font-size:.9rem}
+  .fab span{display:inline}
+}
+
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
@@ -672,13 +753,24 @@ main>section:not(.hero){position:relative;z-index:2;background:var(--paper)}
 </header>
 
 <nav class="menu" id="menu" aria-label="Menu" aria-hidden="true">
-  <a href="#founders">Founders</a>
-  <a href="#about">About us</a>
-  <a href="#offer">What we offer</a>
-  <a href="#placed">Placements</a>
-  <a href="#why">Why us</a>
-  <a href="#faq">Questions</a>
-  <a href="#contact">Book a free demo</a>
+  <div class="m-cap">EXPLORE</div>
+  <div class="m-list">
+    <a href="#founders"><svg><use href="#trend"/></svg><span>Founders<small>Meet Robin &amp; Kethzial</small></span></a>
+    <a href="#about"><svg><use href="#compass"/></svg><span>About us<small>Who we are</small></span></a>
+    <a href="#offer"><svg><use href="#db"/></svg><span>What we offer<small>Courses &amp; projects</small></span></a>
+    <a href="#placed"><svg><use href="#signal"/></svg><span>Placements<small>Where students work</small></span></a>
+    <a href="#why"><svg><use href="#shield"/></svg><span>Why us<small>What makes us different</small></span></a>
+    <a href="#how"><svg><use href="#campus"/></svg><span>How it works<small>From demo to job</small></span></a>
+    <a href="#faq" class="wide"><svg><use href="#health"/></svg><span>Questions<small>Non-IT background, AI, jobs and more</small></span></a>
+  </div>
+  <div class="m-demo">
+    <b>Book a free demo class</b>
+    <p>Talk to us on WhatsApp or call +91 63742 31507.</p>
+    <div class="m-acts">
+      <a href="tel:+916374231507"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 3h4l2 5-2.5 1.5a11 11 0 005 5L15 12l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"/></svg>Call</a>
+      <a class="wa" href="https://wa.me/916374231507?text=Hi%2C%20I%27d%20like%20to%20book%20a%20free%20demo%20class" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>WhatsApp</a>
+    </div>
+  </div>
 </nav>
 
 <main id="top">
